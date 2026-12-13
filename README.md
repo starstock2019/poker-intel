@@ -37,3 +37,6 @@ PWA 必須透過 HTTPS 網站或 localhost 才能啟用 Service Worker。
 HUD 不再要求輸入精確百分比；玩家資料以「極高／高／正常／低／極低」五級選擇。新增 4-Bet、Fold to 4-Bet、Flop Check-Raise、Fold to Check-Raise。設定頁提供 8 人桌寬區間參考。這些區間是線下觀察用的簡化標尺，不代表所有位置、有效籌碼、下注尺度與牌面下的精確 GTO 解。
 
 舊版已儲存的數值 HUD 會在新版載入時依區間自動轉成五級；其他玩家資料與觀察紀錄會保留。
+
+
+本版更新：每個 HUD 指標標籤旁新增「*」按鈕，點擊可查看該指標的五級百分比區間；更新 Service Worker 快取版本。

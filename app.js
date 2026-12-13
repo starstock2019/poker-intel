@@ -26,7 +26,7 @@ function legacyLevel(key,value){
 }
 function initHudControls(){
  Object.keys(HUD_RANGES).forEach(key=>{const el=$(key);if(!el)return;el.innerHTML='<option value="">未觀察</option>'+LEVELS.map(v=>`<option value="${v}">${LEVEL_STARS[v]} ${v}</option>`).join("")});
- const guide=Object.entries(HUD_RANGES).map(([key,v])=>`<div style="margin-top:12px"><b>${v.label}</b><table class="range-table"><thead><tr><th>級距</th><th>參考區間</th></tr></thead><tbody>${LEVELS.map((level,i)=>`<tr><td class="level ${i===0?'extreme':i===1?'high':i===2?'normal':i===3?'low':'extreme'}"><span class="stars">${LEVEL_STARS[level]}</span> ${level}</td><td>${v.ranges[i]}</td></tr>`).join("")}</tbody></table></div>`).join("");
+ const guide=Object.entries(HUD_RANGES).map(([key,v])=>`<div style="margin-top:12px"><b>${v.label}</b><table class="range-table"><thead><tr><th>級距</th><th>參考區間</th></tr></thead><tbody>${LEVELS.map((level,i)=>`<tr><td class="level ${i===0?'extreme':i===1?'high':i===2?'normal':i===3?'low':'extreme'}">${level}</td><td>${v.ranges[i]}</td></tr>`).join("")}</tbody></table></div>`).join("");
  const target=$("hudRangeGuide");if(target)target.innerHTML=guide;
 }
 const $=id=>document.getElementById(id);
@@ -70,6 +70,12 @@ $("search").oninput=renderPlayers;$("gradeFilter").onchange=renderPlayers;
 $("addBtn").onclick=newPlayer;$("backBtn").onclick=()=>show("home");$("cancelEdit").onclick=()=>show(currentId?"profile":"home");$("cancelEdit2").onclick=()=>show(currentId?"profile":"home");
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>show(b.dataset.tab));
 $("dialogClose").onclick=()=>$("confirmDialog").close();
+document.querySelectorAll(".range-trigger").forEach(btn=>btn.addEventListener("click",()=>{
+ const key=btn.dataset.range, item=HUD_RANGES[key]; if(!item)return;
+ const rows=LEVELS.map((level,i)=>`<tr><td class="level ${i===0?'extreme':i===1?'high':i===2?'normal':i===3?'low':'extreme'}">${level}</td><td>${item.ranges[i]}</td></tr>`).join("");
+ $("dialogBody").innerHTML=`<div class="sub">HUD RANGE GUIDE · 8-HANDED</div><h2 style="margin-top:8px">${item.label} 五級參考區間</h2><table class="range-table"><thead><tr><th>級距</th><th>參考範圍</th></tr></thead><tbody>${rows}</tbody></table><p style="font-size:12px;margin-top:12px">此為 8 人桌一般現金桌的快速觀察參考值，並非精確 Solver 解；實際頻率會隨位置、有效籌碼、下注尺度及牌面改變。</p>`;
+ $("confirmDialog").showModal();
+}));
 function renderAll(){renderPlayers();renderObservations()}
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 initHudControls();load();renderAll();
