@@ -1,10 +1,36 @@
 const DB_KEY="poker-intel-v1";
 let db={players:[],observations:[]}, currentId=null, photoData=null;
+const LEVELS=["極高","高","正常","低","極低"];
+// 8-handed live-cash reference bands. These are broad observation heuristics, not solver outputs.
+const HUD_RANGES={
+ vpip:{label:"VPIP",ranges:[">30%","23–30%","18–23%","16–18%","<16%"],legacy:[30,23,18,16]},
+ pfr:{label:"PFR",ranges:[">22%","17–22%","11–17%","8–11%","<8%"],legacy:[22,17,11,8]},
+ threeBet:{label:"3-Bet",ranges:[">13%","10–13%","6–10%","4–6%","<4%"],legacy:[13,10,6,4]},
+ fold3:{label:"Fold to 3-Bet",ranges:[">70%","60–70%","45–60%","35–45%","<35%"],legacy:[70,60,45,35]},
+ cbet:{label:"C-Bet",ranges:[">75%","65–75%","50–65%","40–50%","<40%"],legacy:[75,65,50,40]},
+ foldCbet:{label:"Fold to C-Bet",ranges:[">65%","55–65%","40–55%","30–40%","<30%"],legacy:[65,55,40,30]},
+ fourBet:{label:"4-Bet",ranges:[">16%","12–16%","8–12%","5–8%","<5%"],legacy:[16,12,8,5]},
+ fold4:{label:"Fold to 4-Bet",ranges:[">70%","60–70%","40–60%","30–40%","<30%"],legacy:[70,60,40,30]},
+ checkRaise:{label:"Check-Raise（Flop）",ranges:[">20%","14–20%","8–14%","5–8%","<5%"],legacy:[20,14,8,5]},
+ foldCheckRaise:{label:"Fold to Check-Raise",ranges:[">70%","60–70%","40–60%","30–40%","<30%"],legacy:[70,60,40,30]},
+ af:{label:"AF 侵略係數",ranges:[">5","3–5","1.5–3","1–1.5","<1"],legacy:[5,3,1.5,1]}
+};
+function legacyLevel(key,value){
+ if(value===null||value===undefined||value==="")return "";
+ const n=Number(value);if(!Number.isFinite(n))return LEVELS.includes(String(value))?String(value):"";
+ const t=HUD_RANGES[key]?.legacy;if(!t)return "";
+ return n>t[0]?"極高":n>t[1]?"高":n>=t[2]?"正常":n>=t[3]?"低":"極低";
+}
+function initHudControls(){
+ Object.keys(HUD_RANGES).forEach(key=>{const el=$(key);if(!el)return;el.innerHTML='<option value="">未觀察</option>'+LEVELS.map(v=>`<option value="${v}">${v}</option>`).join("")});
+ const guide=Object.entries(HUD_RANGES).map(([key,v])=>`<div style="margin-top:12px"><b>${v.label}</b><table class="range-table"><thead><tr><th>級距</th><th>參考區間</th></tr></thead><tbody>${LEVELS.map((level,i)=>`<tr><td class="level ${i===0?'extreme':i===1?'high':i===2?'normal':i===3?'low':'extreme'}">${level}</td><td>${v.ranges[i]}</td></tr>`).join("")}</tbody></table></div>`).join("");
+ const target=$("hudRangeGuide");if(target)target.innerHTML=guide;
+}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const gradeClass=g=>g==="高"?"high":g==="低"?"low":"mid";
 function toast(msg){const t=$("toast");t.textContent=msg;t.style.display="block";setTimeout(()=>t.style.display="none",2200)}
-function load(){try{const x=JSON.parse(localStorage.getItem(DB_KEY)||"{}");db={players:Array.isArray(x.players)?x.players:[],observations:Array.isArray(x.observations)?x.observations:[]}}catch(e){db={players:[],observations:[]}}}
+function load(){try{const x=JSON.parse(localStorage.getItem(DB_KEY)||"{}");db={players:Array.isArray(x.players)?x.players:[],observations:Array.isArray(x.observations)?x.observations:[]};let migrated=false;db.players.forEach(p=>hudFields.forEach(k=>{if(p[k]!==undefined&&p[k]!==""&&!LEVELS.includes(String(p[k]))){p[k]=legacyLevel(k,p[k]);migrated=true}}));if(migrated)localStorage.setItem(DB_KEY,JSON.stringify(db))}catch(e){db={players:[],observations:[]}}}
 function save(){localStorage.setItem(DB_KEY,JSON.stringify(db));renderAll()}
 function show(tab){document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));$(tab).classList.add("active");document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));if(tab!=="profile"&&tab!=="editor")currentId=null;renderAll()}
 function avatar(p){return p.photo?`<img src="${p.photo}" alt="">`:(esc((p.nickname||"?").slice(0,1)))}
@@ -15,19 +41,20 @@ function renderPlayers(){
  $("players").innerHTML=arr.length?arr.map(p=>`<button class="player" data-open="${p.id}"><span class="avatar">${avatar(p)}</span><span class="player-main"><strong>${esc(p.nickname)}</strong><span class="muted">${esc(p.style||"未分類")} · ${esc(p.venues||"未設定牌室")}</span></span><span class="grade ${gradeClass(p.grade)}">${esc(p.grade||"中")}</span></button>`).join(""):`<div class="empty">尚無符合條件的玩家<br><br>點選「＋ 新增」建立第一位玩家。</div>`;
  document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openProfile(b.dataset.open));
 }
-function metric(label,val){return `<div class="metric"><small>${label}</small><strong>${val===""||val==null?"—":esc(val)+(label==="AF"?"":"%")}</strong></div>`}
+function metric(label,val){return `<div class="metric"><small>${label}</small><strong>${val===""||val==null?"—":esc(LEVELS.includes(String(val))?val:val)}</strong></div>`}
 function openProfile(id){currentId=id;const p=db.players.find(x=>x.id===id);if(!p)return;show("profile");$("profileContent").innerHTML=`
  <div class="profile-top"><div class="avatar">${avatar(p)}</div><div style="flex:1"><h1>${esc(p.nickname)}</h1><div class="muted">${esc(p.style||"未分類")} · ${esc(p.venues||"未設定牌室")}</div></div><span class="grade ${gradeClass(p.grade)}">${esc(p.grade||"中")}</span></div>
- <div class="sub">HUD · MANUAL OBSERVATIONS</div><div class="metrics" style="margin-top:9px">${metric("VPIP",p.vpip)}${metric("PFR",p.pfr)}${metric("3-BET",p.threeBet)}${metric("FOLD 3-BET",p.fold3)}${metric("C-BET",p.cbet)}${metric("FOLD C-BET",p.foldCbet)}${metric("AF",p.af)}${metric("HANDS",p.hands)}</div>
+ <div class="sub">HUD · LIVE PLAYER READS</div><div class="metrics" style="margin-top:9px">${metric("VPIP",p.vpip)}${metric("PFR",p.pfr)}${metric("3-BET",p.threeBet)}${metric("FOLD 3-BET",p.fold3)}${metric("C-BET",p.cbet)}${metric("FOLD C-BET",p.foldCbet)}${metric("4-BET",p.fourBet)}${metric("FOLD 4-BET",p.fold4)}${metric("CHECK-RAISE",p.checkRaise)}${metric("FOLD CHECK-RAISE",p.foldCheckRaise)}${metric("AF",p.af)}${metric("觀察手數",p.hands)}</div>
  <div class="block"><h3>PLAYER READ</h3><div class="note">${esc(p.traits||"尚無特徵紀錄")}</div></div>
  <div class="block"><h3>EXPLOIT STRATEGY</h3>${["preflop","flop","turn","river"].map(k=>`<div class="note"><b>${k.toUpperCase()}</b><br>${esc(p[k]||"尚未設定策略")}</div>`).join("")}</div>
  <div class="block"><h3>OBSERVATION HISTORY</h3>${db.observations.filter(o=>o.playerId===id).sort((a,b)=>b.date-a.date).map(o=>`<div class="obs"><small>${new Date(o.date).toLocaleString("zh-TW")}</small><div>${esc(o.text)}</div></div>`).join("")||'<div class="muted">尚無觀察紀錄</div>'}</div>
  <div class="form-actions"><button class="btn" id="profileObs">新增觀察</button><button class="btn danger" id="deletePlayer">刪除玩家</button></div>`;
  $("editBtn").onclick=()=>editPlayer(id);$("profileObs").onclick=()=>{show("observations");$("obsPlayer").value=id};$("deletePlayer").onclick=()=>{if(confirm("確定刪除此玩家及其觀察紀錄？")){db.players=db.players.filter(x=>x.id!==id);db.observations=db.observations.filter(x=>x.playerId!==id);save();show("home")}};
 }
-const fields=["nickname","grade","style","venues","vpip","pfr","threeBet","fold3","cbet","foldCbet","af","hands","traits","preflop","flop","turn","river"];
+const hudFields=Object.keys(HUD_RANGES);
+const fields=["nickname","grade","style","venues",...hudFields,"hands","traits","preflop","flop","turn","river"];
 function blankForm(){ $("playerForm").reset();$("playerId").value="";photoData=null;$("editorTitle").textContent="新增玩家"}
-function editPlayer(id){const p=db.players.find(x=>x.id===id);if(!p)return;blankForm();$("editorTitle").textContent="編輯玩家";$("playerId").value=id;fields.forEach(k=>$(k).value=p[k]??"");photoData=p.photo||null;show("editor")}
+function editPlayer(id){const p=db.players.find(x=>x.id===id);if(!p)return;blankForm();$("editorTitle").textContent="編輯玩家";$("playerId").value=id;fields.forEach(k=>{const v=p[k]??"";$(k).value=hudFields.includes(k)?(LEVELS.includes(String(v))?String(v):legacyLevel(k,v)):v});photoData=p.photo||null;show("editor")}
 function newPlayer(){blankForm();show("editor")}
 $("playerForm").addEventListener("submit",e=>{e.preventDefault();const id=$("playerId").value||crypto.randomUUID();const old=db.players.find(p=>p.id===id)||{};const p={...old,id};fields.forEach(k=>p[k]=$(k).value.trim());p.photo=photoData;const i=db.players.findIndex(x=>x.id===id);if(i>=0)db.players[i]=p;else db.players.push(p);save();toast("玩家資料已儲存");openProfile(id)});
 $("photo").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;if(f.size>2*1024*1024){toast("頭貼請選擇 2MB 以下圖片");e.target.value="";return}const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas"),max=320,scale=Math.min(1,max/Math.max(im.width,im.height));c.width=Math.round(im.width*scale);c.height=Math.round(im.height*scale);c.getContext("2d").drawImage(im,0,0,c.width,c.height);photoData=c.toDataURL("image/jpeg",.78)};im.src=r.result};r.readAsDataURL(f)});
@@ -42,4 +69,4 @@ document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>show(b.datase
 $("dialogClose").onclick=()=>$("confirmDialog").close();
 function renderAll(){renderPlayers();renderObservations()}
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
-load();renderAll();
+initHudControls();load();renderAll();
