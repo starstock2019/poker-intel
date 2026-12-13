@@ -1,0 +1,19 @@
+{
+  "name": "Poker Intel",
+  "short_name": "Poker Intel",
+  "description": "私人線下德州撲克玩家資料庫",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0d1319",
+  "theme_color": "#111820",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

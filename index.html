@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111820">
+<meta name="description" content="Poker Intel — 私人線下德州撲克玩家資料庫">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Poker Intel</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1319;--panel:#151f28;--panel2:#1d2a35;--line:#2b3945;--gold:#d6b36a;--text:#f2f3f4;--muted:#9ba8b3;--green:#55bd8a;--yellow:#e5b75c;--red:#e27a75}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 calc(82px + env(safe-area-inset-bottom));}
+button,input,select,textarea{font:inherit}button{cursor:pointer}.app{max-width:760px;margin:auto;padding:16px}
+header{display:flex;align-items:center;justify-content:space-between;padding:10px 0 18px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:2px}.spade{color:var(--gold);font-size:27px}.sub{color:var(--muted);font-size:10px;letter-spacing:1.5px;margin-top:3px}
+.status{font-size:10px;color:var(--green);border:1px solid #326b54;padding:5px 8px;border-radius:20px}
+h1{font-size:24px;margin:8px 0 4px}h2{font-size:17px;margin:0 0 12px}p{color:var(--muted);line-height:1.5}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:18px 0}.stat,.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px}.stat strong{font-size:25px;display:block}.stat span{font-size:11px;color:var(--muted)}
+.toolbar{display:flex;gap:8px;margin:14px 0}.toolbar input{flex:1;min-width:0}.field, input,select,textarea{width:100%;background:#101820;border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--text);outline:none}.field:focus,input:focus,select:focus,textarea:focus{border-color:var(--gold)}textarea{min-height:82px;resize:vertical}
+.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:11px 13px;border-radius:10px}.btn.primary{background:var(--gold);color:#171717;border-color:var(--gold);font-weight:700}.btn.ghost{background:transparent}.btn.danger{color:var(--red)}
+.player-list{display:grid;gap:9px}.player{display:flex;align-items:center;gap:12px;text-align:left;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;color:var(--text)}
+.avatar{width:48px;height:48px;border-radius:50%;background:#293845;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none;color:var(--gold);font-weight:700}.avatar img{width:100%;height:100%;object-fit:cover}.player-main{flex:1;min-width:0}.player-main strong{display:block}.muted{font-size:12px;color:var(--muted);margin-top:4px}.grade{font-size:11px;font-weight:800;border-radius:20px;padding:6px 9px}.high{color:var(--green);background:#17372b}.mid{color:var(--yellow);background:#3b301b}.low{color:var(--red);background:#402321}
+.tabs{position:fixed;bottom:0;left:0;right:0;background:#111a22f2;backdrop-filter:blur(15px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:5}.tabs button{flex:1;max-width:180px;background:none;border:0;color:var(--muted);padding:7px 4px;font-size:11px}.tabs button.active{color:var(--gold)}.tabs b{display:block;font-size:19px;margin-bottom:2px}
+.section{display:none}.section.active{display:block}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.form-grid .full{grid-column:1/-1}label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}.form-actions{display:flex;gap:8px;margin-top:14px}.form-actions button{flex:1}
+.profile-top{display:flex;align-items:center;gap:13px;margin-bottom:16px}.profile-top .avatar{width:68px;height:68px}.profile-top h1{margin:0}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.metric{background:#101820;border-radius:10px;padding:10px}.metric small{color:var(--muted);display:block;font-size:10px}.metric strong{font-size:20px}.block{margin-top:14px}.block h3{font-size:13px;color:var(--gold);letter-spacing:1px;margin:0 0 8px}.note{background:#101820;border-radius:10px;padding:11px;margin:7px 0;white-space:pre-wrap;line-height:1.45}.obs{border-left:2px solid var(--gold);padding:2px 0 3px 12px;margin:12px 0}.obs small{color:var(--muted)}
+.empty{text-align:center;padding:34px 12px;color:var(--muted)}.hidden{display:none!important}.topline{display:flex;justify-content:space-between;align-items:center;gap:8px}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}.chip{font-size:11px;padding:5px 8px;border:1px solid var(--line);border-radius:20px;color:var(--muted)}
+dialog{width:min(94vw,620px);max-height:90vh;overflow:auto;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:18px}dialog::backdrop{background:#000b}.close{float:right;background:none;border:0;color:var(--muted);font-size:23px}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#263744;padding:10px 16px;border-radius:20px;z-index:10;display:none}
+@media(min-width:600px){.app{padding:24px}.player-list{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand"><span class="spade">♠</span><div>POKER INTEL<div class="sub">PLAYER INTELLIGENCE</div></div></div><span class="status">● OFFLINE READY</span></header>
+
+<section id="home" class="section active">
+  <div class="topline"><div><div class="sub">YOUR PRIVATE DATABASE</div><h1>玩家資料庫</h1><p>快速辨識對手，建立自己的剝削策略。</p></div><button class="btn primary" id="addBtn">＋ 新增</button></div>
+  <div class="stats"><div class="stat"><strong id="countAll">0</strong><span>PLAYERS</span></div><div class="stat"><strong id="countHigh">0</strong><span>HIGH</span></div><div class="stat"><strong id="countOther">0</strong><span>MID / LOW</span></div></div>
+  <div class="toolbar"><input id="search" placeholder="搜尋簡稱、牌室、標籤…"><select id="gradeFilter" style="max-width:112px"><option value="">全部等級</option><option>高</option><option>中</option><option>低</option></select></div>
+  <div id="players" class="player-list"></div>
+</section>
+
+<section id="profile" class="section">
+  <div class="topline"><button class="btn ghost" id="backBtn">← 返回</button><button class="btn" id="editBtn">編輯</button></div>
+  <div id="profileContent"></div>
+</section>
+
+<section id="editor" class="section">
+  <div class="topline"><button class="btn ghost" id="cancelEdit">← 返回</button><h2 id="editorTitle">新增玩家</h2></div>
+  <form id="playerForm">
+    <input type="hidden" id="playerId">
+    <div class="form-grid">
+      <div class="full"><label>玩家頭貼</label><input id="photo" type="file" accept="image/*"></div>
+      <div><label>玩家簡稱 *</label><input id="nickname" required placeholder="例如：眼鏡男"></div>
+      <div><label>技術等級</label><select id="grade"><option>高</option><option selected>中</option><option>低</option></select></div>
+      <div><label>打法類型</label><select id="style"><option value="">未分類</option><option>TAG</option><option>LAG</option><option>Nit</option><option>Loose Passive</option><option>Calling Station</option><option>Maniac</option><option>未知</option></select></div>
+      <div><label>出沒牌室</label><input id="venues" placeholder="以逗號分隔"></div>
+      <div><label>VPIP (%)</label><input id="vpip" type="number" min="0" max="100" step="0.1" placeholder="—"></div>
+      <div><label>PFR (%)</label><input id="pfr" type="number" min="0" max="100" step="0.1" placeholder="—"></div>
+      <div><label>3-Bet (%)</label><input id="threeBet" type="number" min="0" max="100" step="0.1" placeholder="—"></div>
+      <div><label>Fold to 3-Bet (%)</label><input id="fold3" type="number" min="0" max="100" step="0.1" placeholder="—"></div>
+      <div><label>C-Bet (%)</label><input id="cbet" type="number" min="0" max="100" step="0.1" placeholder="—"></div>
+      <div><label>Fold to C-Bet (%)</label><input id="foldCbet" type="number" min="0" max="100" step="0.1" placeholder="—"></div>
+      <div><label>AF（侵略係數）</label><input id="af" type="number" min="0" step="0.1" placeholder="—"></div>
+      <div><label>觀察手數</label><input id="hands" type="number" min="0" step="1" placeholder="例如 120"></div>
+      <div class="full"><label>特殊習慣 / 玩家特徵</label><textarea id="traits" placeholder="例如：翻牌圈面對大額下注容易棄牌…"></textarea></div>
+      <div class="full"><label>Preflop 策略</label><textarea id="preflop" placeholder="如何針對他調整…"></textarea></div>
+      <div class="full"><label>Flop 策略</label><textarea id="flop"></textarea></div>
+      <div class="full"><label>Turn 策略</label><textarea id="turn"></textarea></div>
+      <div class="full"><label>River 策略</label><textarea id="river"></textarea></div>
+    </div>
+    <div class="form-actions"><button type="button" class="btn" id="cancelEdit2">取消</button><button class="btn primary" type="submit">儲存玩家</button></div>
+  </form>
+</section>
+
+<section id="observations" class="section">
+  <div class="topline"><div><div class="sub">FIELD NOTES</div><h1>觀察紀錄</h1></div></div>
+  <p>記下具體行為與日期，避免只憑單次印象定義玩家。</p>
+  <div class="panel">
+    <label>選擇玩家</label><select id="obsPlayer"></select>
+    <label style="margin-top:10px">觀察內容</label><textarea id="obsText" placeholder="例如：BTN open 2.5BB，面對 3-bet call，flop missed 後直接放棄…"></textarea>
+    <button class="btn primary" style="width:100%;margin-top:10px" id="addObservation">新增觀察紀錄</button>
+  </div>
+  <div id="allObservations" style="margin-top:14px"></div>
+</section>
+
+<section id="backup" class="section">
+  <div class="sub">LOCAL DATA MANAGEMENT</div><h1>資料管理</h1>
+  <p>資料預設保存在這台 iPhone 的瀏覽器本機儲存空間。請定期匯出備份。</p>
+  <div class="panel">
+    <h2>備份與還原</h2>
+    <p>匯出完整玩家資料、觀察紀錄與頭貼；匯入會以備份內容取代目前資料。</p>
+    <button class="btn primary" id="exportBtn" style="width:100%">匯出 JSON 備份</button>
+    <label style="margin-top:14px">還原 JSON 備份</label><input type="file" id="importFile" accept=".json,application/json">
+    <button class="btn" id="importBtn" style="width:100%;margin-top:8px">匯入並取代目前資料</button>
+  </div>
+  <div class="panel" style="margin-top:12px">
+    <h2>資料與隱私</h2><p>此版本不會把玩家資料上傳到伺服器。清除 Safari 網站資料可能導致資料遺失，請保留 JSON 備份。</p>
+    <button class="btn danger" id="clearBtn">清除全部資料</button>
+  </div>
+  <div class="panel" style="margin-top:12px"><h2>安裝方式</h2><p>使用 Safari 開啟部署網址 → 分享 → 加入主畫面。安裝後首次開啟需連線載入一次，之後可離線使用。</p></div>
+</section>
+</div>
+
+<nav class="tabs">
+<button class="active" data-tab="home"><b>♠</b>玩家</button>
+<button data-tab="observations"><b>◷</b>觀察</button>
+<button data-tab="backup"><b>⚙</b>設定</button>
+</nav>
+<dialog id="confirmDialog"><button class="close" id="dialogClose">×</button><div id="dialogBody"></div></dialog>
+<div id="toast" class="toast"></div>
+<script src="app.js"></script>
+</body></html>
