@@ -16,8 +16,11 @@ const HUD_RANGES={
  fold4:{label:"Fold to 4-Bet",ranges:[">70%","60–70%","40–60%","30–40%","<30%"],legacy:[70,60,40,30]},
  checkRaise:{label:"Check-Raise（Flop）",ranges:[">20%","14–20%","8–14%","5–8%","<5%"],legacy:[20,14,8,5]},
  foldCheckRaise:{label:"Fold to Check-Raise",ranges:[">70%","60–70%","40–60%","30–40%","<30%"],legacy:[70,60,40,30]},
- af:{label:"AF 侵略係數",ranges:[">5","3–5","1.5–3","1–1.5","<1"],legacy:[5,3,1.5,1]}
+ af:{label:"AF 侵略係數",ranges:[">5","3–5","1.5–3","1–1.5","<1"],legacy:[5,3,1.5,1]},
+ wtsd:{label:"攤牌率（WTSD）",ranges:[">34%","30–34%","24–30%","20–24%","<20%"],legacy:[34,30,24,20]},
+ wsd:{label:"攤牌勝率（W$SD）",ranges:[">60%","56–60%","48–56%","42–48%","<42%"],legacy:[60,56,48,42]}
 };
+const BLUFF_LEVELS=["極高","高","正常","低","極低"];
 function legacyLevel(key,value){
  if(value===null||value===undefined||value==="")return "";
  const n=Number(value);if(!Number.isFinite(n))return LEVELS.includes(String(value))?String(value):"";
@@ -25,7 +28,8 @@ function legacyLevel(key,value){
  return n>t[0]?"極高":n>t[1]?"高":n>=t[2]?"正常":n>=t[3]?"低":"極低";
 }
 function initHudControls(){
- Object.keys(HUD_RANGES).forEach(key=>{const el=$(key);if(!el)return;el.innerHTML='<option value="">未觀察</option>'+LEVELS.map(v=>`<option value="${v}">${LEVEL_STARS[v]} ${v}</option>`).join("")});
+ Object.keys(HUD_RANGES).forEach(key=>{const el=$(key);if(!el)return;el.innerHTML='<option value="">未觀察</option>'+LEVELS.map(v=>`<option value="${v}">${v}</option>`).join("")});
+ const bluff=$("bluff");if(bluff)bluff.innerHTML='<option value="">未觀察</option>'+BLUFF_LEVELS.map(v=>`<option value="${v}">${v}</option>`).join("");
  const guide=Object.entries(HUD_RANGES).map(([key,v])=>`<div style="margin-top:12px"><b>${v.label}</b><table class="range-table"><thead><tr><th>級距</th><th>參考區間</th></tr></thead><tbody>${LEVELS.map((level,i)=>`<tr><td class="level ${i===0?'extreme':i===1?'high':i===2?'normal':i===3?'low':'extreme'}">${level}</td><td>${v.ranges[i]}</td></tr>`).join("")}</tbody></table></div>`).join("");
  const target=$("hudRangeGuide");if(target)target.innerHTML=guide;
 }
@@ -47,7 +51,7 @@ function renderPlayers(){
 function metric(label,val){return `<div class="metric"><small>${label}</small><strong>${val===""||val==null?"—":esc(LEVELS.includes(String(val))?`${LEVEL_STARS[val]} ${val}`:val)}</strong></div>`}
 function openProfile(id){currentId=id;const p=db.players.find(x=>x.id===id);if(!p)return;show("profile");$("profileContent").innerHTML=`
  <div class="profile-top"><div class="avatar">${avatar(p)}</div><div style="flex:1"><h1>${esc(p.nickname)}</h1><div class="muted">${esc(styleName(p.style))} · ${esc(p.venues||"未設定牌室")}</div></div><span class="grade ${gradeClass(p.grade)}">${esc(p.grade||"中")}</span></div>
- <div class="sub">HUD · LIVE PLAYER READS</div><div class="metrics" style="margin-top:9px">${metric("VPIP",p.vpip)}${metric("PFR",p.pfr)}${metric("3-BET",p.threeBet)}${metric("FOLD 3-BET",p.fold3)}${metric("C-BET",p.cbet)}${metric("FOLD C-BET",p.foldCbet)}${metric("4-BET",p.fourBet)}${metric("FOLD 4-BET",p.fold4)}${metric("CHECK-RAISE",p.checkRaise)}${metric("FOLD CHECK-RAISE",p.foldCheckRaise)}${metric("AF",p.af)}${metric("觀察手數",p.hands)}</div>
+ <div class="sub">HUD · LIVE PLAYER READS</div><div class="metrics" style="margin-top:9px">${metric("VPIP",p.vpip)}${metric("PFR",p.pfr)}${metric("3-BET",p.threeBet)}${metric("FOLD 3-BET",p.fold3)}${metric("C-BET",p.cbet)}${metric("FOLD C-BET",p.foldCbet)}${metric("4-BET",p.fourBet)}${metric("FOLD 4-BET",p.fold4)}${metric("CHECK-RAISE",p.checkRaise)}${metric("FOLD CHECK-RAISE",p.foldCheckRaise)}${metric("AF",p.af)}${metric("攤牌率 WTSD",p.wtsd)}${metric("攤牌勝率 W$SD",p.wsd)}${metric("詐唬傾向",p.bluff)}${metric("觀察手數",p.hands)}</div>
  <div class="block"><h3>PLAYER READ</h3><div class="note">${esc(p.traits||"尚無特徵紀錄")}</div></div>
  <div class="block"><h3>EXPLOIT STRATEGY</h3>${["preflop","flop","turn","river"].map(k=>`<div class="note"><b>${k.toUpperCase()}</b><br>${esc(p[k]||"尚未設定策略")}</div>`).join("")}</div>
  <div class="block"><h3>OBSERVATION HISTORY</h3>${db.observations.filter(o=>o.playerId===id).sort((a,b)=>b.date-a.date).map(o=>`<div class="obs"><small>${new Date(o.date).toLocaleString("zh-TW")}</small><div>${esc(o.text)}</div></div>`).join("")||'<div class="muted">尚無觀察紀錄</div>'}</div>
@@ -55,7 +59,7 @@ function openProfile(id){currentId=id;const p=db.players.find(x=>x.id===id);if(!
  $("editBtn").onclick=()=>editPlayer(id);$("profileObs").onclick=()=>{show("observations");$("obsPlayer").value=id};$("deletePlayer").onclick=()=>{if(confirm("確定刪除此玩家及其觀察紀錄？")){db.players=db.players.filter(x=>x.id!==id);db.observations=db.observations.filter(x=>x.playerId!==id);save();show("home")}};
 }
 const hudFields=Object.keys(HUD_RANGES);
-const fields=["nickname","grade","style","venues",...hudFields,"hands","traits","preflop","flop","turn","river"];
+const fields=["nickname","grade","style","venues",...hudFields,"bluff","hands","traits","preflop","flop","turn","river"];
 function blankForm(){ $("playerForm").reset();$("playerId").value="";photoData=null;$("editorTitle").textContent="新增玩家"}
 function editPlayer(id){const p=db.players.find(x=>x.id===id);if(!p)return;blankForm();$("editorTitle").textContent="編輯玩家";$("playerId").value=id;fields.forEach(k=>{const v=p[k]??"";$(k).value=hudFields.includes(k)?(LEVELS.includes(String(v))?String(v):legacyLevel(k,v)):(k==="style"?styleName(v):v)});photoData=p.photo||null;show("editor")}
 function newPlayer(){blankForm();show("editor")}

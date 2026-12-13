@@ -68,6 +68,9 @@ dialog{width:min(94vw,620px);max-height:90vh;overflow:auto;background:var(--pane
       <div><div class="label-row"><label for="checkRaise">Check-Raise 傾向</label><button type="button" class="range-trigger" data-range="checkRaise" aria-label="查看Check-Raise 傾向五級區間">*</button></div><select id="checkRaise" class="hud-select"></select></div>
       <div><div class="label-row"><label for="foldCheckRaise">Fold to Check-Raise 傾向</label><button type="button" class="range-trigger" data-range="foldCheckRaise" aria-label="查看Fold to Check-Raise 傾向五級區間">*</button></div><select id="foldCheckRaise" class="hud-select"></select></div>
       <div><div class="label-row"><label for="af">AF（侵略係數）</label><button type="button" class="range-trigger" data-range="af" aria-label="查看AF（侵略係數）五級區間">*</button></div><select id="af" class="hud-select"></select></div>
+      <div><div class="label-row"><label for="wtsd">攤牌率（WTSD）</label><button type="button" class="range-trigger" data-range="wtsd" aria-label="查看攤牌率五級區間">*</button></div><select id="wtsd" class="hud-select"></select></div>
+      <div><div class="label-row"><label for="wsd">攤牌勝率（W$SD）</label><button type="button" class="range-trigger" data-range="wsd" aria-label="查看攤牌勝率五級區間">*</button></div><select id="wsd" class="hud-select"></select></div>
+      <div><label for="bluff">詐唬傾向</label><select id="bluff" class="hud-select"></select></div>
       <div><label>觀察手數（選填）</label><input id="hands" type="number" min="0" step="1" placeholder="大約觀察手數"></div>
       <div class="full hud-help"><small>選擇你在線下觀察到的整體傾向，不需要精算百分比。五級區間是 8 人桌、一般現金桌的快速參考值；位置、有效籌碼、下注尺度與牌面會改變實際理論頻率。</small></div>
       <div class="full"><label>特殊習慣 / 玩家特徵</label><textarea id="traits" placeholder="例如：翻牌圈面對大額下注容易棄牌…"></textarea></div>
