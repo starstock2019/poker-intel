@@ -374,11 +374,27 @@ function renderPlayers() {
   });
 }
 
-function metric(label, val) {
+function metric(key, label, val) {
+  let display = "—";
+
+  if (val !== "" && val != null) {
+    const level = String(val);
+    const rangeData = HUD_RANGES[key];
+
+    if (rangeData && LEVELS.includes(level)) {
+      const index = LEVELS.indexOf(level);
+      const range = rangeData.ranges[index];
+
+      display = `${level}（${range}）`;
+    } else {
+      display = level;
+    }
+  }
+
   return `
     <div class="metric">
       <small>${label}</small>
-      <strong>${val === "" || val == null ? "—" : esc(val)}</strong>
+      <strong>${esc(display)}</strong>
     </div>
   `;
 }
@@ -532,22 +548,22 @@ function openProfile(id) {
     <div class="sub">HUD · LIVE PLAYER READS</div>
 
     <div class="metrics" style="margin-top:9px">
-      ${metric("VPIP", p.vpip)}
-      ${metric("PFR", p.pfr)}
-      ${metric("3-BET", p.threeBet)}
-      ${metric("FOLD 3-BET", p.fold3)}
-      ${metric("C-BET", p.cbet)}
-      ${metric("FOLD C-BET", p.foldCbet)}
-      ${metric("4-BET", p.fourBet)}
-      ${metric("FOLD 4-BET", p.fold4)}
-      ${metric("CHECK-RAISE", p.checkRaise)}
-      ${metric("FOLD CHECK-RAISE", p.foldCheckRaise)}
-      ${metric("AF", p.af)}
-      ${metric("攤牌率 WTSD", p.wtsd)}
-      ${metric("攤牌勝率 W$SD", p.wsd)}
-      ${metric("詐唬傾向", p.bluff)}
-      ${metric("觀察手數", p.hands)}
-    </div>
+  ${metric("vpip", "VPIP", p.vpip)}
+  ${metric("pfr", "PFR", p.pfr)}
+  ${metric("threeBet", "3-BET", p.threeBet)}
+  ${metric("fold3", "FOLD 3-BET", p.fold3)}
+  ${metric("cbet", "C-BET", p.cbet)}
+  ${metric("foldCbet", "FOLD C-BET", p.foldCbet)}
+  ${metric("fourBet", "4-BET", p.fourBet)}
+  ${metric("fold4", "FOLD 4-BET", p.fold4)}
+  ${metric("checkRaise", "CHECK-RAISE", p.checkRaise)}
+  ${metric("foldCheckRaise", "FOLD CHECK-RAISE", p.foldCheckRaise)}
+  ${metric("af", "AF 侵略係數", p.af)}
+  ${metric("wtsd", "攤牌率 WTSD", p.wtsd)}
+  ${metric("wsd", "攤牌勝率 W$SD", p.wsd)}
+  ${metric(null, "詐唬傾向", p.bluff)}
+  ${metric(null, "觀察手數", p.hands)}
+	</div>
 
     ${renderExploitGuide(p)}
 
