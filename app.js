@@ -383,6 +383,134 @@ function metric(label, val) {
   `;
 }
 
+// 新增：依照玩家實際HUD評級，產生專屬剝削指南。
+function renderExploitGuide(p) {
+  const sections = hudFields
+    .filter(key => LEVELS.includes(String(p[key] || "")))
+    .map(key => {
+      const item = HUD_RANGES[key];
+      const reads = HUD_READS[key];
+      const index = LEVELS.indexOf(String(p[key]));
+
+      if (!item || !reads || index < 0) return "";
+
+      const level = LEVELS[index];
+      const read = reads[index];
+      const range = item.ranges[index];
+
+      const colorClass =
+        index === 0 ? "extreme" :
+        index === 1 ? "high" :
+        index === 2 ? "normal" :
+        index === 3 ? "low" : "extreme";
+
+      return `
+        <div style="
+          border:1px solid var(--line);
+          border-radius:12px;
+          padding:13px;
+          margin-top:10px;
+        ">
+          <div style="
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            gap:10px;
+            margin-bottom:12px;
+          ">
+            <b style="font-size:15px">${esc(item.label)}</b>
+            <span class="level ${colorClass}">
+              ${esc(level)}
+            </span>
+          </div>
+
+          <div style="
+            font-size:12px;
+            color:var(--muted);
+            margin-bottom:5px;
+          ">
+            參考範圍
+          </div>
+
+          <div style="font-weight:700;margin-bottom:12px">
+            ${esc(range)}
+          </div>
+
+          <div style="
+            font-size:12px;
+            color:var(--muted);
+            margin-bottom:5px;
+          ">
+            對手特徵
+          </div>
+
+          <div style="
+            font-size:14px;
+            line-height:1.65;
+            margin-bottom:12px;
+          ">
+            ${esc(read[0])}
+          </div>
+
+          <div style="
+            font-size:12px;
+            color:var(--muted);
+            margin-bottom:5px;
+          ">
+            剝削建議
+          </div>
+
+          <div style="
+            font-size:14px;
+            line-height:1.65;
+          ">
+            ${esc(read[1])}
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+
+  if (!sections) {
+    return `
+      <div class="block">
+        <h3>EXPLOIT GUIDE · 對手剝削指南</h3>
+        <div class="muted">
+          尚未設定 HUD 評級，請先編輯玩家資料。
+        </div>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="block">
+      <h3>EXPLOIT GUIDE · 對手剝削指南</h3>
+
+      <div style="
+        font-size:12px;
+        color:var(--muted);
+        line-height:1.6;
+        margin-bottom:10px;
+      ">
+        根據目前玩家的 HUD 評級，自動整理對手特徵與建議打法。
+      </div>
+
+      ${sections}
+
+      <p style="
+        font-size:12px;
+        color:var(--muted);
+        line-height:1.6;
+        margin-top:14px;
+      ">
+        注意：以上是根據頻率推測的常見傾向，不代表對手一定如此打法。
+        實際判斷仍需考慮位置、有效籌碼、牌面、下注尺度及觀察手數。
+        低頻事件尤其容易受到樣本數不足影響。
+      </p>
+    </div>
+  `;
+}
+
 function openProfile(id) {
   currentId = id;
 
@@ -420,6 +548,8 @@ function openProfile(id) {
       ${metric("詐唬傾向", p.bluff)}
       ${metric("觀察手數", p.hands)}
     </div>
+
+    ${renderExploitGuide(p)}
 
     <div class="block">
       <h3>PLAYER READ</h3>
